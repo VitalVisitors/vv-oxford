@@ -1,0 +1,7 @@
+Sample birdsong on this kiosk. Each clip is a four-second excerpt, trimmed and levelled, from an iNaturalist recording.
+
+Tufted Titmouse: Gordon C. Snelling, https://www.inaturalist.org/observations/153261256, CC BY 4.0
+Northern Cardinal: Mike Tilley, https://www.inaturalist.org/observations/197734581, CC BY 4.0
+Northern Mockingbird: vrose96, https://www.inaturalist.org/observations/205243528, CC0
+Carolina Chickadee: Jeffrey Harris, https://www.inaturalist.org/observations/67434283, CC BY 4.0
+Carolina Wren: Mike Tilley, https://www.inaturalist.org/observations/97499673, CC BY 4.0
