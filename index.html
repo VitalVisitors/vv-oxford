@@ -414,7 +414,7 @@ function startChorus() {
   // Real chorus audio if the file exists, otherwise a recreated one
   const au = new Audio(); au.preload = "auto"; au.volume = CHORUS_VOLUME;
   let decided = false;
-  const SAMPLE = {"order": ["Tufted Titmouse", "Northern Cardinal", "Northern Mockingbird", "Carolina Chickadee", "Carolina Wren"], "clip_sec": 4, "caption": "Sample · birds to expect at North Mississippi Regional Center", "note": "Sample birdsong, not recorded at North Mississippi Regional Center. These are birds from your area that you can expect to hear once your unit arrives. Recordings: Gordon C. Snelling, Mike Tilley, vrose96, Jeffrey Harris, via iNaturalist (CC BY 4.0 and CC0); trimmed and levelled."};
+  const SAMPLE = {"order": ["Tufted Titmouse", "Northern Cardinal", "Northern Mockingbird", "Carolina Chickadee", "Carolina Wren"], "clip_sec": 4, "caption": "Sample · birds to expect at North Mississippi Regional Center once your unit arrives", "note": "Sample birdsong, not recorded at North Mississippi Regional Center. These are birds from your area that you can expect to hear once your unit arrives. Recordings: Gordon C. Snelling, Mike Tilley, vrose96, Jeffrey Harris, via iNaturalist (CC BY 4.0 and CC0); trimmed and levelled."};
   const useSynth = () => {
     if (decided || stopped) return; decided = true;
     let settled = false;
