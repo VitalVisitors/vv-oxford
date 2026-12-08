@@ -141,7 +141,10 @@ h1 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 5.5vw
 .bird .art .label { position: absolute; left: 0; right: 0; bottom: 0; padding: .35em .6em .4em; text-align: center; font-family: var(--display); font-weight: 800; font-size: .8em; line-height: 1.15; color: #f8f5ec; background: rgba(8, 14, 12, .62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .bird .art.blank { display: grid; place-items: center; background: radial-gradient(120% 90% at 30% 25%, #f6f1e4 0 45%, #e9e0cb 100%); }
 .bird .art.blank .label { position: static; background: none; color: var(--pine); font-size: 1.15em; padding: 0 .8em; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bird { container-type: inline-size; }
 .bird .when { padding: .45em .8em .6em; text-align: center; }
+/* On a narrow upright card the words shrink with the card, so "Best time to look" always fits on its line */
+.gallery:not(.side) .bird .when { font-size: min(1em, 10.5cqw); }
 .bird .when .pname { display: block; font-family: var(--display); font-weight: 800; font-size: .92em; line-height: 1.15; margin-bottom: .25em; }
 /* On a wide, short screen (the kiosk playing inside the website) the picture sits beside the words, so the words keep their room */
 .gallery.side .bird { flex-direction: row; align-items: stretch; min-height: calc(var(--cardw, 400px) * .3); }
@@ -157,6 +160,44 @@ h1 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 5.5vw
 .music-credit { color: var(--muted); font-size: .6em; text-align: center; opacity: .8; }
 .idle-note { color: var(--muted); font-size: .8em; text-align: center; }
 
+/* The "i" button: the words laid over the pictures, and the bird names, stay hidden until someone asks for them */
+.head-btns { display: flex; align-items: center; gap: 10px; }
+.info-btn { width: 2.3em; height: 2.3em; flex: none; padding: 0; border-radius: 50%; border: 3px solid var(--pine); background: none; color: var(--pine); font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 1.05em; line-height: 1; }
+body.info .info-btn { background: var(--pine); color: var(--bg); }
+body:not(.info) .sky .bug.topbar, body:not(.info) .sky > .lower, body:not(.info) .today-sum,
+body:not(.info) .gallery:not(.measure) .bird .pname { display: none; }
+/* On its own over a bright sky the time needs a backing to stay readable */
+body:not(.info) .sky .bug.time { top: .7em; right: .9em; padding: .15em .7em; border-radius: 999px; background: rgba(8, 14, 12, .6); }
+/* With the words hidden, a sample chorus still says it is one */
+body:not(.info) .sky[data-sample]::after { content: "Sample"; position: absolute; top: .7em; left: .9em; padding: .15em .7em; border-radius: 999px; font-size: .7em; font-weight: 700; color: #f6f3ea; background: rgba(8, 14, 12, .6); }
+
+/* The picture fills whatever room the screen leaves under the heading, on any shape of screen */
+.chorus { container-type: size; min-height: 0; }
+.sky { width: min(100cqw, 1100px, calc(100cqh * 16 / 9)); }
+
+/* A phone on its side: a short screen, so the heading row shrinks to leave the picture room */
+@media (max-height: 520px) {
+  body { padding-block: 10px; }
+  .screen { gap: 8px; }
+  h1 { font-size: clamp(24px, 9vh, 40px); }
+  .clock b { font-size: clamp(16px, 5vh, 24px); }
+  .view-head { flex-wrap: nowrap; }
+  .view-head h2 { font-size: clamp(20px, 6.5vh, 30px); }
+  .home-btn { padding: .35em 1em; font-size: .9em; }
+  .info-btn { font-size: .9em; }
+  .progress { height: 8px; }
+}
+/* A phone held upright: the three pictures stack and fill the screen instead of sitting small in a row */
+@media (max-width: 600px) and (orientation: portrait) {
+  .tiles { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); width: 100%; flex: 1 1 0; min-height: 0; align-items: stretch; }
+  .tile { aspect-ratio: auto; height: 100%; }
+  .tile-label { font-size: clamp(18px, 5.4vw, 26px); }
+  .tile .playmark { width: 15%; }
+  .view-head h2 { font-size: clamp(24px, 7.4vw, 34px); }
+  .sky .bug, .sky .lower { font-size: .68em; padding: .5em .9em; }
+  .music-credit { font-size: .52em; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .slide .stage, .chip { animation: none; }
   .slide { transition: none; }
@@ -165,7 +206,6 @@ h1 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 5.5vw
 :root { --bg: #eef0e6; --fg: #222a1e; --muted: #5b6850; --pine: #3d5f33; --line: #d0d6c3; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #13170f; --panel: #1d2318; --fg: #eaefe2; --muted: #aab59c; --pine: #9bc387; --line: #2f3927; } }
 :root[data-theme="dark"] { --bg: #13170f; --panel: #1d2318; --fg: #eaefe2; --muted: #aab59c; --pine: #9bc387; --line: #2f3927; }
-.tile:disabled { cursor: default; } .tile:disabled .paint { filter: grayscale(.6) brightness(.75); } .tile:disabled .playmark { display: none; }
 </style>
 
 <div id="home" class="screen">
@@ -173,24 +213,24 @@ h1 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 5.5vw
     <h1>Birds at North Mississippi Regional Center</h1>
   </header>
   <div class="tiles">
-    <button class="tile" id="tChorus" aria-label="Sunrise and dawn chorus">
+    <button class="tile" id="tChorus" aria-label="Greet the Morning">
       <img class="paint" src="tile-dawn.jpg?v=1f0b06d6" alt="" aria-hidden="true">
-      <span class="tile-label">Dawn Chorus<br>at Sunrise</span>
+      <span class="tile-label">Greet the<br>Morning</span>
     </button>
-    <button class="tile" id="tReel" aria-label="Feeder highlights" disabled>
+    <button class="tile" id="tReel" aria-label="Watch Your Visitors">
       <img class="paint" src="tile-videos.jpg?v=a465c424" alt="" aria-hidden="true"><span class="playmark" aria-hidden="true"></span><span class="soon-badge" id="reelSoon">Coming soon</span>
-      <span class="tile-label">Videos at<br>Bird Feeder</span>
+      <span class="tile-label">Watch Your<br>Visitors</span>
     </button>
-    <button class="tile" id="tToday" aria-label="Today's birds">
+    <button class="tile" id="tToday" aria-label="See Today’s Birds">
       <img class="paint" src="tile-birds.jpg?v=93885e11" alt="" aria-hidden="true">
-      <span class="tile-label">Today’s Bird<br>Species</span>
+      <span class="tile-label">See Today’s<br>Birds</span>
     </button>
   </div>
   <div class="clock"><b id="clockDate"></b><span id="clockTime" hidden></span></div>
 </div>
 
 <div id="vChorus" class="screen" hidden>
-  <div class="view-head"><h2>Dawn Chorus at Sunrise</h2><button class="home-btn" data-home>Back to start</button></div>
+  <div class="view-head"><h2>Greet the Morning</h2><span class="head-btns"><button class="info-btn" data-info aria-pressed="false" aria-label="Show or hide the words">i</button><button class="home-btn" data-home>Back to start</button></span></div>
   <div class="progress"><i id="chorusBar"></i></div>
   <div class="chorus">
     <div class="sky"><canvas id="skyCanvas" width="800" height="600"></canvas><video id="sunVideo" muted playsinline preload="auto" hidden></video><div class="bug topbar" id="sunPlace" hidden></div><div class="bug time" id="sunTime" hidden></div><div class="lower" id="sunCap" hidden><div class="kicker" id="capKicker"></div><div class="headline" id="capHead"></div></div></div>
@@ -203,13 +243,13 @@ h1 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 5.5vw
 </div>
 
 <div id="vReel" class="screen" hidden>
-  <div class="view-head"><h2>Videos at Bird Feeder</h2><button class="home-btn" data-home>Back to start</button></div>
+  <div class="view-head"><h2>Watch Your Visitors</h2><span class="head-btns"><button class="info-btn" data-info aria-pressed="false" aria-label="Show or hide the words">i</button><button class="home-btn" data-home>Back to start</button></span></div>
   <div class="progress"><i id="reelBar"></i></div>
   <div class="chorus"><div class="sky reel"><div id="reel"></div><video id="reelVideo" muted playsinline preload="auto" hidden></video><div class="bug topbar" id="reelPlace" hidden></div><div class="bug time" id="reelTime" hidden></div></div></div>
 </div>
 
 <div id="vToday" class="screen" hidden>
-  <div class="view-head"><h2>Today’s Bird Species</h2><button class="home-btn" data-home>Back to start</button></div>
+  <div class="view-head"><h2>See Today’s Birds</h2><span class="head-btns"><button class="info-btn" data-info aria-pressed="false" aria-label="Show or hide the words">i</button><button class="home-btn" data-home>Back to start</button></span></div>
   <div class="progress"><i id="todayBar"></i></div>
   <div class="drawing" id="drawing" hidden><img id="drawingImg" alt="Hand-drawn illustration of today's birds"></div>
   <div class="gallery" id="gallery"></div>
@@ -350,6 +390,23 @@ function resetIdle() {
 ["pointerdown", "keydown"].forEach(e => document.addEventListener(e, resetIdle, { passive: true }));
 document.querySelectorAll("[data-home]").forEach(b => b.addEventListener("click", () => show("home")));
 
+// The "i" button shows and hides the words laid over the pictures and the bird names. Off to start with.
+let refitGallery = null;
+document.querySelectorAll("[data-info]").forEach(b => b.addEventListener("click", () => {
+  const on = document.body.classList.toggle("info");
+  document.querySelectorAll("[data-info]").forEach(x => x.setAttribute("aria-pressed", String(on)));
+  if (on && refitGallery && !document.getElementById("vToday").hidden) refitGallery();
+}));
+
+// Phones only let a page start sound during the tap itself, and ours starts a moment later (once a file has
+// loaded). So each tap on a picture starts a silent sound on the spot, and the screen then uses that same player.
+const SILENCE = "data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
+let tapAudio = null;
+document.querySelectorAll(".tile").forEach(t => t.addEventListener("click", () => {
+  const a = new Audio(SILENCE); a.play().catch(() => {}); tapAudio = a;
+}, true));
+const takeAudio = () => { const a = tapAudio || new Audio(); tapAudio = null; return a; };
+
 function tickClock() {
   const d = new Date();
   document.getElementById("clockTime").textContent = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -390,7 +447,7 @@ async function loadLive() {
     if (m && m.title) document.getElementById("musicCredit").textContent =
       `${m.composer}, “${m.title},” ${m.by}` + (m.license ? ` (${m.license})` : "");
   } catch (e) { /* keep the credit already on the page */ }
-  document.getElementById("reelSoon").hidden = !!REEL_INFO; document.getElementById("tReel").disabled = !REEL_INFO;
+  document.getElementById("reelSoon").hidden = !!REEL_INFO;
 }
 // Until this site's unit sends its own list: birds heard in the last day by BirdWeather stations nearby,
 // with the hours each was heard most. Read straight from BirdWeather's public service; widens the search if it is quiet.
@@ -431,7 +488,8 @@ setInterval(() => {
   if (new Date().toDateString() !== bootDay && !document.getElementById("home").hidden) location.reload();
 }, 10 * 60 * 1000);
 
-const nameToKey = n => Object.keys(SPECIES).find(k => SPECIES[k].name === n);
+// A clip borrowed from an earlier day is named like "Eastern Towhee (from Friday)": look it up by the bird alone.
+const nameToKey = n => { const bird = String(n).replace(/ \(from [A-Za-z]+\)$/, ""); return Object.keys(SPECIES).find(k => SPECIES[k].name === bird); };
 const fmtTime = hhmm => {
   if (!hhmm) return "";
   let [h, m] = hhmm.split(":").map(Number);
@@ -476,7 +534,7 @@ function startChorus() {
   const bar = document.getElementById("chorusBar"); bar.style.width = "0";
   const vid = document.getElementById("sunVideo"), cv = document.getElementById("skyCanvas");
   const note = document.getElementById("chorusNote");
-  vid.hidden = true; cv.hidden = false; document.getElementById("sunCap").hidden = true; document.getElementById("sunTime").hidden = true; document.getElementById("sunPlace").hidden = true;
+  vid.hidden = true; cv.hidden = false; cv.parentNode.removeAttribute("data-sample"); document.getElementById("sunCap").hidden = true; document.getElementById("sunTime").hidden = true; document.getElementById("sunPlace").hidden = true;
   note.textContent = "Recorded outside at sunrise. This preview plays a recreated chorus.";
   const timers = [];
   let raf = 0, stopped = false, realAudio = null;
@@ -486,13 +544,14 @@ function startChorus() {
   const kicker = document.getElementById("capKicker"), head = document.getElementById("capHead"), place = document.getElementById("sunPlace");
   const setLower = (k, names, fallback) => {
     head.textContent = names && names.length ? `${k}: ${names.join(" · ")}` : (fallback || k);
+    cap.parentNode.toggleAttribute("data-sample", /^Sample/.test(k));
     cap.hidden = false;
   };
   const listNames = names => names.length < 3 ? names.join(" and ") : names.slice(0, -1).join(", ") + ", and " + names[names.length - 1];
 
   // Audio context is created inside the tap so the tablet allows sound.
   const AC = window.AudioContext || window.webkitAudioContext;
-  let ctx = null; try { ctx = new AC(); } catch (e) {}
+  let ctx = null; try { ctx = new AC(); if (ctx.state === "suspended") ctx.resume().catch(() => {}); } catch (e) {}
 
   // Real sunrise video if the file exists
   tryVideo(vid, bust(MEDIA.sunrise)).then(ok => {
@@ -523,7 +582,7 @@ function startChorus() {
   });
 
   // Real chorus audio if the file exists, otherwise a recreated one
-  const au = new Audio(); au.preload = "auto"; au.volume = CHORUS_VOLUME;
+  const au = takeAudio(); au.preload = "auto"; au.volume = CHORUS_VOLUME;
   let decided = false;
   const SAMPLE = {"order": ["Tufted Titmouse", "Northern Cardinal", "Northern Mockingbird", "Carolina Chickadee", "Carolina Wren"], "clip_sec": 4, "caption": "Sample · birds to expect at North Mississippi Regional Center once your unit arrives", "note": "Sample birdsong, not recorded at North Mississippi Regional Center. These are birds from your area that you can expect to hear once your unit arrives. Recordings: Gordon C. Snelling, Mike Tilley, vrose96, Jeffrey Harris, via iNaturalist (CC BY 4.0 and CC0); trimmed and levelled."};
   const useSynth = () => {
@@ -662,7 +721,7 @@ function startReel() {
   const timers = [];
   let stopped = false;
   // Until the feeder camera has made a reel, show the painting with a short note
-  reel.innerHTML = `<div class="soon-view"><img src="tile-videos.jpg?v=a465c424" alt=""><div class="lower">Videos of birds at the North Mississippi Regional Center feeder are coming soon. The camera is being set up.</div></div>`;
+  reel.innerHTML = `<div class="soon-view"><img src="tile-videos.jpg?v=a465c424" alt=""><div class="lower">Your visitors will show up here within a few days to a week.</div></div>`;
   const iv = 0;
   tryVideo(vid, bust(MEDIA.reel)).then(ok => {
     if (ok && !stopped) {
@@ -735,32 +794,43 @@ function renderGallery(list) {
   };
   // Measure the space and a caption (two time windows tall), then pick the layout that shows the most birds
   // at a comfortable size: cards between 190 and 340 px wide, one or two rows
-  box.classList.remove("side");
+  box.classList.remove("side"); box.classList.add("measure");
   const W = box.clientWidth, H = box.clientHeight, gap = Math.max(12, Math.min(22, W * 0.02));
   box.style.setProperty("--gap", gap + "px"); box.style.setProperty("--cols", 1); box.style.setProperty("--cardw", "260px");
   const longest = byCount.reduce((a, b) => b.name.length > a.length ? b.name : a, "x");
   draw([{ name: longest, best: [[7, 9], [17, 18]], art: "data:," }]);
-  const card = box.querySelector(".bird"), capH = card.offsetHeight - card.querySelector(".art").offsetHeight;
+  // Measure the words themselves (plus the card's border): on a short screen the card is squeezed to fit, so its own height lies
+  const words = box.querySelector(".bird .when"), capH = words.offsetHeight + 6;
+  // On a narrow card the name wraps and the words stand taller, so measure that too
+  box.style.setProperty("--cardw", "200px");
+  const capNarrow = words.offsetHeight + 6;
   const n = Math.min(byCount.length, 8);
   let best = null;
   for (const rows of [1, 2]) for (let cols = 1; cols <= 4; cols++) {
     if (rows * cols > Math.max(n, 1) && !(rows === 1 && cols <= n)) continue;
-    const w = Math.min(n <= 2 ? 480 : 340, (W - (cols - 1) * gap) / cols, (((H - (rows - 1) * gap) / rows) - capH - 6) * 4 / 3);
+    const wide = Math.min(n <= 2 ? 480 : 340, (W - (cols - 1) * gap) / cols), tall = (H - (rows - 1) * gap) / rows - 6;
+    let w = Math.min(wide, (tall - capH) * 4 / 3);
+    if (w < 240) w = Math.min(wide, (tall - capNarrow) * 4 / 3);
     if (w < 190 && !(rows === 1 && cols === 1)) continue;
     const shows = Math.min(n, rows * cols);
     if (!best || shows > best.shows || (shows === best.shows && w > best.w)) best = { rows, cols, w, shows };
   }
   // Cards squeezed narrow by a short screen crowd their words. If there is room across, lay each card on its side instead.
   if (best.w < 230) {
+    // Measure the words as they sit in a sideways card (beside the picture they need less height than under it)
+    box.classList.add("side");
+    const sideH = w => { box.style.setProperty("--cardw", Math.floor(w) + "px"); return words.offsetHeight + 6; };
     let side = null;
     for (const rows of [1, 2, 3]) for (let cols = 1; cols <= 3; cols++) {
       if (rows * cols > Math.max(n, 1) && !(rows === 1 && cols <= n)) continue;
-      const w = Math.min(520, (W - (cols - 1) * gap) / cols), h = Math.max(capH + 12, w * 0.3);
-      if (w < 300 || rows * h + (rows - 1) * gap > H) continue;
+      const w = Math.min(520, (W - (cols - 1) * gap) / cols), h = Math.max(sideH(w), w * 0.3);
+      // One row always counts, however short the screen: a sideways card is still wider than a squeezed upright one
+      if (w < 300 || (rows > 1 && rows * h + (rows - 1) * gap > H)) continue;
       const shows = Math.min(n, rows * cols);
       if (!side || shows > side.shows || (shows === side.shows && w > side.w)) side = { rows, cols, w, shows };
     }
     // Fewer birds at a time is fine: the screen turns to the next ones by itself.
+    box.classList.remove("side");
     if (side) { best = side; box.classList.add("side"); }
   }
   const per = best.shows;
@@ -772,12 +842,30 @@ function renderGallery(list) {
   let w = Math.floor(best.w);
   const fits = () => box.scrollHeight <= box.clientHeight + 2 &&
     [...box.querySelectorAll(".bird")].every(c => c.scrollHeight <= c.clientHeight + 2);
+  // An upright card narrower than 190 px crowds and clips its words, so it never shrinks past that. If the cards still
+  // don't fit (the "i" words take room), they turn on their sides, and any that still spill wait for the next turn.
+  const shrink = () => {
+    const floor = () => box.classList.contains("side") ? 300 : 190;
+    const squeeze = () => { while (!fits() && w > floor()) { w = Math.max(floor(), Math.floor(w * 0.95)); box.style.setProperty("--cardw", w + "px"); } };
+    const cards = [...box.querySelectorAll(".bird")];
+    cards.forEach(c => { c.style.display = ""; });
+    squeeze();
+    if (!fits() && !box.classList.contains("side")) {
+      box.classList.add("side");
+      const W = box.clientWidth, cols = Math.max(1, Math.min(3, cards.length, Math.floor((W + gap) / (300 + gap))));
+      w = Math.floor(Math.min(520, (W - (cols - 1) * gap) / cols));
+      box.style.setProperty("--cols", cols); box.style.setProperty("--cardw", w + "px");
+      squeeze();
+    }
+    for (let i = cards.length - 1; i > 0 && !fits(); i--) cards[i].style.display = "none";
+  };
   const drawFit = rows => {
-    draw(rows);
-    while (!fits() && w > 150) { w = Math.floor(w * 0.95); box.style.setProperty("--cardw", w + "px"); }
-
+    box.classList.add("measure");            // sized with the names showing, so the "i" button never crowds a card
+    draw(rows); shrink();
+    box.classList.remove("measure");
     paintPlates(box);
   };
+  refitGallery = shrink;                     // the "i" button brings back the line under the cards, which takes some room
   drawFit(pages[0]);
   const shown = pages.flat();
   return { pages, draw: drawFit, more: byCount.filter(b => !shown.includes(b)).map(b => b.name) };
@@ -920,7 +1008,7 @@ function paintPlate(img, delay) {
 let music = null;
 function playMusic() {
   stopMusic(true);
-  const au = new Audio(bust(MEDIA.music)); au.volume = 0; au.loop = true; music = au;   // loops if the screen outlasts the music
+  const au = takeAudio(); au.src = bust(MEDIA.music); au.volume = 0; au.loop = true; music = au;   // loops if the screen outlasts the music
   au.play().then(() => {
     const t0 = performance.now();
     const iv = setInterval(() => { if (music !== au) return clearInterval(iv);
